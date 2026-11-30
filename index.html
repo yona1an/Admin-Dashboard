@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Warehouse and raw materials inventory dashboard">
+  <title>Stockroom — Warehouse Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Stockroom home">
+        <span class="brand-mark"><i data-lucide="boxes"></i></span>
+        <span>stockroom<span class="brand-dot">.</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-link" href="#inventory" data-page="inventory"><i data-lucide="package"></i><span>Inventory</span><span class="nav-count" id="navProductCount">24</span></a>
+        <a class="nav-link" href="#categories" data-page="categories"><i data-lucide="layers"></i><span>Categories</span></a>
+        <a class="nav-link" href="#movements" data-page="movements"><i data-lucide="arrow-left-right"></i><span>Stock movements</span></a>
+        <a class="nav-link" href="#suppliers" data-page="suppliers"><i data-lucide="truck"></i><span>Suppliers</span></a>
+      </nav>
+      <div class="workspace-label reports-label">ANALYTICS</div>
+      <nav class="nav-list" aria-label="Analytics navigation">
+        <a class="nav-link" href="#reports" data-page="reports"><i data-lucide="chart-no-axes-combined"></i><span>Reports</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon"><i data-lucide="circle-help"></i></span>
+          <strong>Need a hand?</strong>
+          <p>Get help managing your warehouse inventory.</p>
+          <a href="mailto:support@example.com">Contact support <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        <a class="nav-link" href="#settings" data-page="settings"><i data-lucide="settings"></i><span>Settings</span></a>
+        <div class="profile">
+          <div class="avatar">AM</div>
+          <div class="profile-info"><strong>Alex Morgan</strong><span>Warehouse manager</span></div>
+          <button class="icon-button profile-more" aria-label="Profile options"><i data-lucide="more-horizontal"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong id="breadcrumbCurrent">Dashboard</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search inventory..." aria-label="Search inventory"><kbd>⌘ K</kbd></label>
+          <button class="icon-button notification-button" aria-label="Notifications"><i data-lucide="bell"></i><span></span></button>
+          <div class="topbar-divider"></div>
+          <div class="topbar-date"><i data-lucide="calendar-days"></i><span id="todayLabel">Today</span></div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">WAREHOUSE OVERVIEW</p>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Here’s what’s happening with your warehouse today.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-secondary" id="exportBtn"><i data-lucide="download"></i> Export</button>
+            <button class="button button-primary" id="addStockBtn"><i data-lucide="plus"></i> Add stock</button>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Inventory summary">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Total materials</span><span class="stat-icon blue"><i data-lucide="package"></i></span></div>
+            <div class="stat-value" id="totalMaterials">24</div>
+            <div class="stat-foot"><span class="trend positive"><i data-lucide="trending-up"></i> 8.2%</span><span>vs. last month</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Total stock units</span><span class="stat-icon violet"><i data-lucide="boxes"></i></span></div>
+            <div class="stat-value" id="totalUnits">18,450</div>
+            <div class="stat-foot"><span class="trend positive"><i data-lucide="trending-up"></i> 4.6%</span><span>vs. last month</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Low stock alerts</span><span class="stat-icon amber"><i data-lucide="alert-triangle"></i></span></div>
+            <div class="stat-value" id="lowStockCount">3</div>
+            <div class="stat-foot"><span class="trend warning">Needs attention</span><span>Below reorder level</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Out of stock</span><span class="stat-icon red"><i data-lucide="package-x"></i></span></div>
+            <div class="stat-value" id="outStockCount">1</div>
+            <div class="stat-foot"><span class="trend danger">Action required</span><span>Currently unavailable</span></div>
+          </article>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div><h2>Stock movement</h2><p>Materials received and issued over time</p></div>
+              <select id="chartPeriod" class="select-control" aria-label="Chart period"><option value="week">This week</option><option value="month">This month</option></select>
+            </div>
+            <div class="chart-legend"><span><i class="legend-dot received"></i> Stock received</span><span><i class="legend-dot issued"></i> Stock issued</span></div>
+            <div class="chart-wrap"><canvas id="movementChart" aria-label="Stock received and issued chart"></canvas></div>
+          </article>
+          <article class="panel category-panel">
+            <div class="panel-heading"><div><h2>Inventory by category</h2><p>Current stock distribution</p></div><button class="more-button" aria-label="More category options"><i data-lucide="more-horizontal"></i></button></div>
+            <div class="donut-wrap"><canvas id="categoryChart" aria-label="Inventory by category chart"></canvas><div class="donut-center"><strong id="categoryTotal">18.4k</strong><span>Total units</span></div></div>
+            <div class="category-legend" id="categoryLegend"></div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel inventory-panel">
+            <div class="panel-heading table-heading">
+              <div><h2>Material inventory</h2><p>A quick look at your most important materials</p></div>
+              <a href="#inventory" class="text-link" data-page="inventory">View all <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Material</th><th>SKU</th><th>Category</th><th>Available</th><th>Stock status</th></tr></thead>
+                <tbody id="inventoryPreview"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Recent activity</h2><p>Latest warehouse transactions</p></div><button class="more-button" aria-label="More activity options"><i data-lucide="more-horizontal"></i></button></div>
+            <div class="activity-list" id="activityList"></div>
+          </article>
+        </section>
+
+        <section class="inventory-management panel" id="inventoryManagement" hidden>
+          <div class="panel-heading management-heading">
+            <div><h2>All materials</h2><p>Manage material records, quantities, reorder levels, and storage locations.</p></div>
+            <button class="button button-primary" id="addMaterialBtn"><i data-lucide="plus"></i> Add material</button>
+          </div>
+          <div class="management-toolbar">
+            <label class="search-box management-search"><i data-lucide="search"></i><input id="materialSearch" type="search" placeholder="Search name, SKU, category, location..." aria-label="Search materials"></label>
+            <span class="results-count" id="materialResultsCount"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="management-table">
+              <thead><tr><th>Material</th><th>SKU</th><th>Category</th><th>Available</th><th>Reorder level</th><th>Storage location</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="materialsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="supplier-management panel" id="supplierManagement" hidden>
+          <div class="panel-heading management-heading">
+            <div><h2>Supplier directory</h2><p>Manage supplier contacts and the materials they can provide.</p></div>
+            <button class="button button-primary" id="addSupplierBtn"><i data-lucide="plus"></i> Add supplier</button>
+          </div>
+          <div class="management-toolbar">
+            <label class="search-box management-search"><i data-lucide="search"></i><input id="supplierSearch" type="search" placeholder="Search company, contact, phone, email, or location..." aria-label="Search suppliers"></label>
+            <span class="results-count" id="supplierResultsCount"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="management-table supplier-table">
+              <thead><tr><th>Supplier</th><th>Contact person</th><th>Phone</th><th>Email</th><th>Location</th><th>Materials supplied</th><th>Actions</th></tr></thead>
+              <tbody id="suppliersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <footer class="footer"><span>© 2026 Stockroom. Inventory workspace.</span><span>Demo dashboard · Data stored in this browser</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="stockModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">INVENTORY UPDATE</p><h2 id="modalTitle">Record stock movement</h2></div><button class="icon-button" id="closeModal" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <form id="stockForm">
+        <label class="form-field"><span>Material</span><select id="materialSelect" required></select></label>
+        <div class="form-row">
+          <label class="form-field"><span>Movement type</span><select id="movementType" required><option value="received">Stock received</option><option value="issued">Stock issued</option></select></label>
+          <label class="form-field"><span>Quantity</span><input id="movementQuantity" type="number" min="1" step="1" placeholder="e.g. 250" required></label>
+        </div>
+        <label class="form-field"><span>Reference / notes <small>(optional)</small></span><input id="movementNote" type="text" placeholder="e.g. Delivery note #104"></label>
+        <div class="form-actions"><button type="button" class="button button-secondary" id="cancelModal">Cancel</button><button type="submit" class="button button-primary">Save movement</button></div>
+        <p class="form-message" id="formMessage" role="status"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="materialModal" aria-hidden="true">
+    <section class="modal material-modal" role="dialog" aria-modal="true" aria-labelledby="materialModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">MATERIAL RECORD</p><h2 id="materialModalTitle">Add material</h2></div><button class="icon-button" id="closeMaterialModal" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <form id="materialForm">
+        <input type="hidden" id="editingMaterialId">
+        <div class="form-row">
+          <label class="form-field"><span>Material name *</span><input id="materialName" maxlength="80" required placeholder="e.g. Portland Cement"></label>
+          <label class="form-field"><span>SKU *</span><input id="materialSku" maxlength="30" required placeholder="e.g. RM-009"></label>
+        </div>
+        <div class="form-row">
+          <label class="form-field"><span>Category *</span><input id="materialCategory" maxlength="40" required placeholder="e.g. Construction"></label>
+          <label class="form-field"><span>Unit of measure *</span><input id="materialUnit" maxlength="20" required placeholder="e.g. bags, pcs, kg"></label>
+        </div>
+        <div class="form-row">
+          <label class="form-field"><span>Current quantity *</span><input id="materialQuantity" type="number" min="0" step="1" required placeholder="0"></label>
+          <label class="form-field"><span>Reorder level *</span><input id="materialReorder" type="number" min="0" step="1" required placeholder="0"></label>
+        </div>
+        <label class="form-field"><span>Storage location</span><input id="materialLocation" maxlength="60" placeholder="e.g. Warehouse A · Rack 03"></label>
+        <label class="form-field"><span>Suppliers <small>(optional · select one or more)</small></span><select id="materialSuppliers" multiple size="4" aria-label="Suppliers for this material"></select><small class="field-hint">Hold Ctrl (Windows) or Command (Mac) to select multiple suppliers.</small></label>
+        <p class="form-message" id="materialFormMessage" role="alert"></p>
+        <div class="form-actions"><button type="button" class="button button-secondary" id="cancelMaterialModal">Cancel</button><button type="submit" class="button button-primary" id="saveMaterialBtn">Save material</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="supplierModal" aria-hidden="true">
+    <section class="modal material-modal" role="dialog" aria-modal="true" aria-labelledby="supplierModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">SUPPLIER RECORD</p><h2 id="supplierModalTitle">Add supplier</h2></div><button class="icon-button" id="closeSupplierModal" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <form id="supplierForm">
+        <input type="hidden" id="editingSupplierId">
+        <label class="form-field"><span>Supplier / company name *</span><input id="supplierName" maxlength="100" required placeholder="e.g. Abebe Building Materials"></label>
+        <div class="form-row">
+          <label class="form-field"><span>Contact person *</span><input id="supplierContact" maxlength="80" required placeholder="Full name"></label>
+          <label class="form-field"><span>Phone *</span><input id="supplierPhone" type="tel" maxlength="30" required placeholder="e.g. +251 911 234 567"></label>
+        </div>
+        <div class="form-row">
+          <label class="form-field"><span>Email</span><input id="supplierEmail" type="email" maxlength="120" placeholder="name@company.com"></label>
+          <label class="form-field"><span>Address / location *</span><input id="supplierAddress" maxlength="120" required placeholder="City, area, address"></label>
+        </div>
+        <label class="form-field"><span>Notes <small>(optional)</small></span><textarea id="supplierNotes" rows="3" maxlength="500" placeholder="Delivery terms, business hours, or other notes"></textarea></label>
+        <p class="form-message" id="supplierFormMessage" role="alert"></p>
+        <div class="form-actions"><button type="button" class="button button-secondary" id="cancelSupplierModal">Cancel</button><button type="submit" class="button button-primary" id="saveSupplierBtn">Save supplier</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
