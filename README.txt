@@ -1,12 +1,5 @@
 STOCKROOM — WAREHOUSE INVENTORY DASHBOARD
 
-GETTING STARTED
-1. Extract the ZIP file.
-2. Open the extracted warehouse_inventory_dashboard folder in Visual Studio Code.
-3. Open index.html and choose "Open with Live Server", or click "Go Live" in the VS Code status bar.
-4. Alternatively, open index.html directly in a modern browser.
-5. Internet access is required for Google Fonts, Lucide icons, and Chart.js CDN resources.
-
 CURRENT FEATURES
 - Responsive dashboard layout and sidebar navigation
 - Inventory summary cards that update from material records
