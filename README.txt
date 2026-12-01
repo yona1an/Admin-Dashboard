@@ -50,10 +50,30 @@ IMPORTANT LIMITATIONS
 - This is a front-end prototype. It has no authentication, server-side API, or database.
 - LocalStorage is specific to the browser profile and device. Data is not shared between users or computers.
 - Clearing browser site data can remove saved records. Export CSV backups regularly. The CSV export currently exports inventory records; it is not a complete supplier-directory backup.
-- Stock movement chart values and some activity entries are illustrative demo data; the chart is not yet calculated from a complete transaction ledger.
-- Categories, reports, settings, user roles, audit controls, and supplier-specific purchase/order workflows are not implemented.
-- Supplier records are linked to materials for reference only; the prototype does not create purchase orders, track supplier performance, or record delivery history.
+- Stock movement chart values and some initial activity entries remain illustrative demo data; the chart is not yet calculated from the transaction ledger.
+- Categories, reports, settings, user roles, and server-side audit controls are not implemented.
+- The transaction ledger is browser-local and is not a tamper-resistant accounting audit log.
 - Do not use this prototype as the sole record system for operational warehouse stock without a backend, access controls, backups, and testing.
 
 TECHNOLOGY
 HTML, CSS, vanilla JavaScript, Chart.js, Lucide icons, and browser LocalStorage.
+
+
+PURCHASE ORDER MODULE
+- Open Purchase orders from the sidebar to create and track supplier orders.
+- Create an order with a supplier, dates, notes, and one or more material lines.
+- Orders begin in Pending status. Approve an order before receiving it.
+- Receiving an approved order adds the ordered quantities to inventory once, then marks the order Received.
+- Pending or Approved orders can be cancelled. Cancelled orders can be deleted.
+- Purchase orders are stored in this browser using LocalStorage under stockroom_purchase_orders.
+- This is a front-end prototype: records are local to this browser and are not synchronized between users/devices.
+
+STOCK TRANSACTION HISTORY MODULE
+- Open Transaction history in the sidebar to review the stock movement ledger.
+- Manual Stock received and Stock issued submissions create a transaction containing the date/time, material, SKU, movement type, quantity, previous balance, new balance, and reference/notes.
+- Receiving an approved purchase order creates one receipt transaction per material line and stores the purchase order number as the reference.
+- Search transactions by material, SKU, reference, source, or movement type; filter by receipt or issue.
+- Export the complete transaction ledger to stock_transaction_history.csv.
+- Transactions are stored in LocalStorage under stockroom_transactions and are retained alongside the existing materials, suppliers, and purchase orders.
+- Existing stock balances and older activity-feed entries are preserved. Transactions are recorded from the point this module is added; earlier stock movements are not reconstructed because the prior version did not store a complete transaction ledger.
+- Editing a material's opening/current quantity directly in the material form is not treated as a stock movement. Use the Stock movements form for receipts and issues so the ledger remains complete.

@@ -25,8 +25,9 @@
         <a class="nav-link active" href="#dashboard" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
         <a class="nav-link" href="#inventory" data-page="inventory"><i data-lucide="package"></i><span>Inventory</span><span class="nav-count" id="navProductCount">24</span></a>
         <a class="nav-link" href="#categories" data-page="categories"><i data-lucide="layers"></i><span>Categories</span></a>
-        <a class="nav-link" href="#movements" data-page="movements"><i data-lucide="arrow-left-right"></i><span>Stock movements</span></a>
+        <a class="nav-link" href="#movements" data-page="movements"><i data-lucide="history"></i><span>Transaction history</span></a>
         <a class="nav-link" href="#suppliers" data-page="suppliers"><i data-lucide="truck"></i><span>Suppliers</span></a>
+        <a class="nav-link" href="#purchase-orders" data-page="purchase-orders"><i data-lucide="clipboard-list"></i><span>Purchase orders</span></a>
       </nav>
       <div class="workspace-label reports-label">ANALYTICS</div>
       <nav class="nav-list" aria-label="Analytics navigation">
@@ -165,6 +166,53 @@
             </table>
           </div>
         </section>
+
+        <section class="transaction-management panel" id="transactionManagement" hidden>
+          <div class="panel-heading management-heading">
+            <div><h2>Stock transaction history</h2><p>Auditable record of stock receipts, issues, and purchase-order deliveries.</p></div>
+            <button class="button button-secondary" id="exportTransactionsBtn"><i data-lucide="download"></i> Export CSV</button>
+          </div>
+          <div class="transaction-summary-grid">
+            <article class="po-summary-card"><span>Total transactions</span><strong id="transactionTotalCount">0</strong></article>
+            <article class="po-summary-card"><span>Stock received</span><strong id="transactionReceivedCount">0</strong></article>
+            <article class="po-summary-card"><span>Stock issued</span><strong id="transactionIssuedCount">0</strong></article>
+          </div>
+          <div class="management-toolbar">
+            <label class="search-box management-search"><i data-lucide="search"></i><input id="transactionSearch" type="search" placeholder="Search material, SKU, reference, or notes..." aria-label="Search transactions"></label>
+            <select id="transactionTypeFilter" class="select-control" aria-label="Filter by transaction type"><option value="">All transaction types</option><option value="received">Stock received</option><option value="issued">Stock issued</option></select>
+            <span class="results-count" id="transactionResultsCount"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="management-table transaction-table"><thead><tr><th>Date &amp; time</th><th>Material</th><th>SKU</th><th>Type</th><th>Quantity</th><th>Previous stock</th><th>New stock</th><th>Reference / notes</th></tr></thead><tbody id="transactionsTableBody"></tbody></table>
+          </div>
+          <p class="transaction-footnote">Transactions are recorded automatically when stock is received or issued, including deliveries received against purchase orders. Existing stock balances are preserved.</p>
+        </section>
+
+        <section class="purchase-order-management panel" id="purchaseOrderManagement" hidden>
+          <div class="panel-heading management-heading">
+            <div><h2>Purchase orders</h2><p>Create supplier orders, track approvals, and receive materials into inventory.</p></div>
+            <button class="button button-primary" id="addPurchaseOrderBtn"><i data-lucide="plus"></i> New purchase order</button>
+          </div>
+          <div class="po-summary-grid">
+            <article class="po-summary-card"><span>All orders</span><strong id="poTotalCount">0</strong></article>
+            <article class="po-summary-card"><span>Awaiting approval</span><strong id="poPendingCount">0</strong></article>
+            <article class="po-summary-card"><span>Approved</span><strong id="poApprovedCount">0</strong></article>
+            <article class="po-summary-card"><span>Received</span><strong id="poReceivedCount">0</strong></article>
+          </div>
+          <div class="management-toolbar">
+            <label class="search-box management-search"><i data-lucide="search"></i><input id="purchaseOrderSearch" type="search" placeholder="Search order number, supplier, or material..." aria-label="Search purchase orders"></label>
+            <select id="purchaseOrderStatusFilter" class="select-control" aria-label="Filter by order status">
+              <option value="">All statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Received">Received</option><option value="Cancelled">Cancelled</option>
+            </select>
+            <span class="results-count" id="purchaseOrderResultsCount"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="management-table purchase-order-table">
+              <thead><tr><th>Order #</th><th>Supplier</th><th>Order date</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="purchaseOrdersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
         <footer class="footer"><span>© 2026 Stockroom. Inventory workspace.</span><span>Demo dashboard · Data stored in this browser</span></footer>
       </div>
     </main>
@@ -228,6 +276,31 @@
         <p class="form-message" id="supplierFormMessage" role="alert"></p>
         <div class="form-actions"><button type="button" class="button button-secondary" id="cancelSupplierModal">Cancel</button><button type="submit" class="button button-primary" id="saveSupplierBtn">Save supplier</button></div>
       </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="purchaseOrderModal" aria-hidden="true">
+    <section class="modal purchase-order-modal" role="dialog" aria-modal="true" aria-labelledby="purchaseOrderModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">PROCUREMENT</p><h2 id="purchaseOrderModalTitle">New purchase order</h2></div><button class="icon-button" id="closePurchaseOrderModal" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <form id="purchaseOrderForm">
+        <div class="form-row">
+          <label class="form-field"><span>Supplier *</span><select id="poSupplier" required></select></label>
+          <label class="form-field"><span>Order date *</span><input id="poDate" type="date" required></label>
+        </div>
+        <label class="form-field"><span>Expected delivery date</span><input id="poExpectedDate" type="date"></label>
+        <div class="po-lines-heading"><strong>Order items</strong><button type="button" class="button button-secondary button-small" id="addPoLineBtn"><i data-lucide="plus"></i> Add item</button></div>
+        <div id="poLineItems" class="po-line-items"></div>
+        <div class="po-total-row"><span>Estimated order total</span><strong id="poEstimatedTotal">0.00</strong></div>
+        <label class="form-field"><span>Notes <small>(optional)</small></span><textarea id="poNotes" rows="2" maxlength="500" placeholder="Delivery instructions or purchasing notes"></textarea></label>
+        <p class="form-message" id="purchaseOrderFormMessage" role="alert"></p>
+        <div class="form-actions"><button type="button" class="button button-secondary" id="cancelPurchaseOrderModal">Cancel</button><button type="submit" class="button button-primary">Create purchase order</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="purchaseOrderDetailModal" aria-hidden="true">
+    <section class="modal purchase-order-modal" role="dialog" aria-modal="true" aria-labelledby="purchaseOrderDetailTitle">
+      <div class="modal-heading"><div><p class="eyebrow">ORDER DETAILS</p><h2 id="purchaseOrderDetailTitle">Purchase order</h2></div><button class="icon-button" id="closePurchaseOrderDetail" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <div id="purchaseOrderDetailContent"></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

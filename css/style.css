@@ -49,3 +49,49 @@
 .form-field select[multiple]{height:auto;min-height:94px;padding:7px 9px}
 .field-hint{font-size:10px;color:#9aa4b2;font-weight:400}
 @media(max-width:650px){.supplier-table{min-width:980px}}
+
+
+/* Purchase order module */
+.po-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.po-summary-card{background:#fff;border:1px solid #e9edf3;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.po-summary-card span,.po-detail-meta span{font-size:12px;color:#8490a1}
+.po-summary-card strong{font-family:Manrope,sans-serif;font-size:25px;color:#25334a}
+.purchase-order-table{min-width:850px}
+.purchase-order-management .management-toolbar{align-items:center}
+.purchase-order-management .select-control{min-width:150px}
+.status.pending{background:#fff5df;color:#a66b08}
+.purchase-order-modal{width:min(760px,calc(100vw - 32px));max-height:90vh;overflow:auto}
+.po-lines-heading{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}
+.po-lines-heading strong{font-size:14px;color:#29364b}
+.button-small{padding:8px 11px;font-size:12px}
+.po-line-items{display:flex;flex-direction:column;gap:10px}
+.po-line-row{display:grid;grid-template-columns:minmax(180px,2fr) minmax(90px,.8fr) minmax(110px,.9fr) 36px;gap:10px;align-items:end;padding:12px;background:#f8f9fc;border:1px solid #edf0f5;border-radius:10px}
+.po-line-row .form-field{margin:0;min-width:0}
+.po-line-row .form-field span{font-size:11px}
+.po-line-row input,.po-line-row select{min-width:0;width:100%}
+.po-remove-line{margin-bottom:2px;color:#bd5b5b}
+.po-total-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;margin-top:12px;border-top:1px solid #e9edf3;color:#536176}
+.po-total-row strong{font-family:Manrope,sans-serif;font-size:20px;color:#26364d}
+.po-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 20px}
+.po-detail-meta>div{display:flex;flex-direction:column;gap:5px;padding:12px;background:#f8f9fc;border-radius:9px}
+.po-detail-meta strong{font-size:13px;color:#29364b}
+.po-notes{font-size:13px;color:#657287;line-height:1.6}
+@media(max-width:700px){
+  .po-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .po-summary-card{padding:13px}
+  .po-summary-card strong{font-size:21px}
+  .po-line-row{grid-template-columns:1fr 1fr;align-items:end}
+  .po-line-row .form-field:first-child{grid-column:1/-1}
+  .po-remove-line{justify-self:end}
+  .po-detail-meta{grid-template-columns:1fr 1fr}
+}
+
+/* Stock transaction history */
+.transaction-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.transaction-table{min-width:1050px}
+.transaction-table td{vertical-align:middle}
+.transaction-quantity{font-weight:700}
+.transaction-quantity.received{color:#26936d}
+.transaction-quantity.issued{color:#c68b27}
+.transaction-footnote{margin:15px 0 0;color:#98a2b1;font-size:10px;line-height:1.5}
+@media(max-width:650px){.transaction-summary-grid{grid-template-columns:1fr}.transaction-management .management-heading{align-items:flex-start;flex-direction:column}.transaction-management .management-heading .button{width:100%}}
