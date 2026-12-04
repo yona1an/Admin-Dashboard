@@ -1,0 +1,408 @@
+{
+  "stockroom_materials": [
+    {
+      "id": 9,
+      "name": "Quartz Paint",
+      "sku": "RM-009",
+      "category": "Finishing",
+      "unit": "Ltrs",
+      "quantity": 280,
+      "min": 40,
+      "location": "Warehouse A · Rack 01",
+      "supplierIds": [
+        3
+      ],
+      "icon": "package"
+    },
+    {
+      "id": 1,
+      "name": "Portland Cement",
+      "sku": "RM-001",
+      "category": "Construction",
+      "unit": "bags",
+      "quantity": 420,
+      "min": 150,
+      "location": "Warehouse A · Rack 01",
+      "supplierIds": [
+        1
+      ],
+      "icon": "package"
+    },
+    {
+      "id": 2,
+      "name": "Steel Reinforcement Bar",
+      "sku": "RM-002",
+      "category": "Metals",
+      "unit": "pcs",
+      "quantity": 860,
+      "min": 300,
+      "location": "Yard B · Bay 02",
+      "supplierIds": [
+        2
+      ],
+      "icon": "construction"
+    },
+    {
+      "id": 3,
+      "name": "Plywood Sheets",
+      "sku": "RM-003",
+      "category": "Wood",
+      "quantity": 274,
+      "min": 100,
+      "unit": "sheets",
+      "location": "Warehouse A · Rack 04",
+      "icon": "layers",
+      "supplierIds": []
+    },
+    {
+      "id": 4,
+      "name": "Copper Wire",
+      "sku": "RM-004",
+      "category": "Electrical",
+      "quantity": 1250,
+      "min": 250,
+      "unit": "m",
+      "location": "Warehouse C · Shelf 02",
+      "icon": "cable",
+      "supplierIds": []
+    },
+    {
+      "id": 5,
+      "name": "Industrial Lubricant",
+      "sku": "RM-005",
+      "category": "Chemicals",
+      "unit": "litres",
+      "quantity": 120,
+      "min": 40,
+      "location": "Chemical Store · Shelf 01",
+      "supplierIds": [
+        4
+      ],
+      "icon": "flask-conical"
+    },
+    {
+      "id": 6,
+      "name": "PVC Pipes",
+      "sku": "RM-006",
+      "category": "Plumbing",
+      "quantity": 340,
+      "min": 120,
+      "unit": "pcs",
+      "location": "Yard A · Bay 01",
+      "icon": "cylinder",
+      "supplierIds": []
+    },
+    {
+      "id": 7,
+      "name": "Roofing Sheets",
+      "sku": "RM-007",
+      "category": "Metals",
+      "unit": "sheets",
+      "quantity": 75,
+      "min": 80,
+      "location": "Yard B · Bay 04",
+      "supplierIds": [
+        2
+      ],
+      "icon": "panel-top"
+    },
+    {
+      "id": 8,
+      "name": "Ceramic Tiles",
+      "sku": "RM-008",
+      "category": "Construction",
+      "unit": "boxes",
+      "quantity": 336,
+      "min": 120,
+      "location": "Warehouse A · Rack 06",
+      "supplierIds": [
+        1
+      ],
+      "icon": "grid-2x2"
+    }
+  ],
+  "stockroom_suppliers": [
+    {
+      "id": 4,
+      "name": "RNG Chemicals",
+      "contact": "Kassahun Lema",
+      "phone": "+251 955 231 551",
+      "email": "",
+      "address": "Arada, Addis Ababa",
+      "notes": ""
+    },
+    {
+      "id": 3,
+      "name": "Elias Paints",
+      "contact": "Elias Melkamu",
+      "phone": "+251 461 112 685",
+      "email": "",
+      "address": "Bole, Addis Ababa",
+      "notes": ""
+    },
+    {
+      "id": 2,
+      "name": "ROX Steel",
+      "contact": "Yohannes Alemu",
+      "phone": "+251 910 312 990",
+      "email": "",
+      "address": "Arada, Addis Ababa",
+      "notes": ""
+    },
+    {
+      "id": 1,
+      "name": "Alex Construction",
+      "contact": "Alex Wonde",
+      "phone": "+251 911 874 553",
+      "email": "",
+      "address": "Lemi Kura, Addis Ababa",
+      "notes": ""
+    }
+  ],
+  "stockroom_purchase_orders": [
+    {
+      "id": 3,
+      "orderNumber": "PO-00003",
+      "supplierId": 2,
+      "supplierName": "ROX Steel",
+      "date": "2026-12-02",
+      "expectedDate": "",
+      "items": [
+        {
+          "materialId": 2,
+          "materialName": "Steel Reinforcement Bar",
+          "sku": "RM-002",
+          "unit": "pcs",
+          "quantity": 300,
+          "unitPrice": 150,
+          "lineTotal": 45000
+        }
+      ],
+      "total": 45000,
+      "status": "Cancelled",
+      "notes": "",
+      "createdAt": "2026-12-02T08:50:07.664Z",
+      "receivedAt": null
+    },
+    {
+      "id": 2,
+      "orderNumber": "PO-00002",
+      "supplierId": 4,
+      "supplierName": "RNG Chemicals",
+      "date": "2026-12-02",
+      "expectedDate": "2026-12-02",
+      "items": [
+        {
+          "materialId": 5,
+          "materialName": "Industrial Lubricant",
+          "sku": "RM-005",
+          "unit": "litres",
+          "quantity": 120,
+          "unitPrice": 1000,
+          "lineTotal": 120000
+        }
+      ],
+      "total": 120000,
+      "status": "Received",
+      "notes": "",
+      "createdAt": "2026-12-02T08:37:07.212Z",
+      "receivedAt": "2026-12-02T08:42:06.174Z"
+    },
+    {
+      "id": 1,
+      "orderNumber": "PO-00001",
+      "supplierId": 1,
+      "supplierName": "Alex Construction",
+      "date": "2026-12-02",
+      "expectedDate": "2026-12-03",
+      "items": [
+        {
+          "materialId": 8,
+          "materialName": "Ceramic Tiles",
+          "sku": "RM-008",
+          "unit": "boxes",
+          "quantity": 240,
+          "unitPrice": 1400,
+          "lineTotal": 336000
+        }
+      ],
+      "total": 336000,
+      "status": "Received",
+      "notes": "",
+      "createdAt": "2026-12-02T08:36:06.893Z",
+      "receivedAt": "2026-12-02T13:24:03.611Z"
+    }
+  ],
+  "stockroom_transactions": [
+    {
+      "id": 6,
+      "date": "2026-12-02T13:24:03.610Z",
+      "materialId": 8,
+      "materialName": "Ceramic Tiles",
+      "sku": "RM-008",
+      "unit": "boxes",
+      "type": "received",
+      "quantity": 240,
+      "before": 96,
+      "after": 336,
+      "reference": "PO-00001",
+      "source": "Purchase order"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-02T08:45:10.489Z",
+      "materialId": 7,
+      "materialName": "Roofing Sheets",
+      "sku": "RM-007",
+      "unit": "sheets",
+      "type": "issued",
+      "quantity": 140,
+      "before": 215,
+      "after": 75,
+      "reference": "Manual stock movement",
+      "source": "Manual"
+    },
+    {
+      "id": 4,
+      "date": "2026-12-02T08:42:06.174Z",
+      "materialId": 5,
+      "materialName": "Industrial Lubricant",
+      "sku": "RM-005",
+      "unit": "litres",
+      "type": "received",
+      "quantity": 120,
+      "before": 0,
+      "after": 120,
+      "reference": "PO-00002",
+      "source": "Purchase order"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-02T08:38:16.648Z",
+      "materialId": 6,
+      "materialName": "PVC Pipes",
+      "sku": "RM-006",
+      "unit": "pcs",
+      "type": "issued",
+      "quantity": 200,
+      "before": 540,
+      "after": 340,
+      "reference": "Manual stock movement",
+      "source": "Manual"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-02T08:37:42.769Z",
+      "materialId": 3,
+      "materialName": "Plywood Sheets",
+      "sku": "RM-003",
+      "unit": "sheets",
+      "type": "received",
+      "quantity": 200,
+      "before": 74,
+      "after": 274,
+      "reference": "Manual stock movement",
+      "source": "Manual"
+    },
+    {
+      "id": 1,
+      "date": "2026-12-02T08:30:45.328Z",
+      "materialId": 9,
+      "materialName": "Quartz Paint",
+      "sku": "RM-009",
+      "unit": "Ltrs",
+      "type": "received",
+      "quantity": 80,
+      "before": 200,
+      "after": 280,
+      "reference": "Manual stock movement",
+      "source": "Manual"
+    }
+  ],
+  "stockroom_activities": [
+    {
+      "type": "received",
+      "title": "Ceramic Tiles received",
+      "detail": "+240 boxes · PO-00001",
+      "createdAt": "2026-12-02T13:24:03.611Z"
+    },
+    {
+      "type": "issued",
+      "title": "PO-00003 cancelled",
+      "detail": "Supplier: ROX Steel",
+      "createdAt": "2026-12-02T08:52:19.571Z"
+    },
+    {
+      "type": "received",
+      "title": "PO-00003 approved",
+      "detail": "Supplier: ROX Steel",
+      "createdAt": "2026-12-02T08:50:10.801Z"
+    },
+    {
+      "type": "received",
+      "title": "PO-00001 approved",
+      "detail": "Supplier: Alex Construction",
+      "createdAt": "2026-12-02T08:50:10.136Z"
+    },
+    {
+      "type": "issued",
+      "title": "Roofing Sheets issued",
+      "detail": "−140 sheets",
+      "createdAt": "2026-12-02T08:45:10.489Z"
+    },
+    {
+      "type": "received",
+      "title": "Industrial Lubricant received",
+      "detail": "+120 litres · PO-00002",
+      "createdAt": "2026-12-02T08:42:06.174Z"
+    },
+    {
+      "type": "issued",
+      "title": "PVC Pipes issued",
+      "detail": "−200 pcs",
+      "createdAt": "2026-12-02T08:38:16.648Z"
+    },
+    {
+      "type": "received",
+      "title": "Plywood Sheets received",
+      "detail": "+200 sheets",
+      "createdAt": "2026-12-02T08:37:42.770Z"
+    },
+    {
+      "type": "received",
+      "title": "PO-00002 approved",
+      "detail": "Supplier: RNG Chemicals",
+      "createdAt": "2026-12-02T08:37:09.805Z"
+    },
+    {
+      "type": "received",
+      "title": "Quartz Paint received",
+      "detail": "+80 Ltrs",
+      "createdAt": "2026-12-02T08:30:45.328Z"
+    },
+    {
+      "type": "received",
+      "title": "Steel Reinforcement Bar received",
+      "detail": "+250 pcs · GRN-2084",
+      "time": "Today, 09:42"
+    },
+    {
+      "type": "issued",
+      "title": "Portland Cement issued",
+      "detail": "−40 bags · Project Alpha",
+      "time": "Today, 08:15"
+    },
+    {
+      "type": "received",
+      "title": "Copper Wire received",
+      "detail": "+500 m · GRN-2081",
+      "time": "Yesterday"
+    },
+    {
+      "type": "issued",
+      "title": "Plywood Sheets issued",
+      "detail": "−25 sheets · Workshop",
+      "time": "Yesterday"
+    }
+  ]
+}
