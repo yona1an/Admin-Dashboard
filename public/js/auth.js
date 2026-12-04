@@ -28,6 +28,7 @@
   function applyUser(user, permissions) {
     currentUser = user;
     currentPermissions = permissions || [];
+    window.stockroomCurrentUser = user;
     window.stockroomPermissions = currentPermissions;
     $('#loginScreen').hidden = true;
     $('#appShell').hidden = false;
@@ -35,16 +36,40 @@
     $('#profileName').textContent = user.name;
     $('#profileRole').textContent = roleLabels[user.role] || user.role;
     $('#profileAvatar').textContent = user.name.split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
+    const supportCard = $('#contactSupportCard');
+    if (supportCard) supportCard.hidden = user.role === 'administrator';
+    const supportDescription = $('#contactSupportDescription');
+    const supportAction = $('#contactSupportAction');
+    if (user.role === 'warehouse_manager') {
+      if (supportDescription) supportDescription.textContent = 'Contact the system administrator for assistance.';
+      if (supportAction) {
+        supportAction.href = '#contact-support';
+        api('/api/support-contacts').then(result => {
+          const admin = (result.contacts || [])[0];
+          if (admin) supportAction.href = `mailto:${admin.email}`;
+          else supportAction.textContent = 'Administrator contact unavailable';
+        }).catch(() => { supportAction.textContent = 'Administrator contact unavailable'; });
+      }
+    } else if (user.role === 'warehouse_staff' || user.role === 'viewer') {
+      if (supportDescription) supportDescription.textContent = 'Choose a warehouse manager or the administrator to contact.';
+      if (supportAction) { supportAction.href = '#contact-support'; supportAction.dataset.supportMode = 'directory'; }
+    }
     document.querySelectorAll('[data-permission]').forEach(el => {
       el.hidden = !currentPermissions.includes(el.dataset.permission);
     });
     if (window.lucide) window.lucide.createIcons();
+    // A new authenticated identity always starts at its own dashboard.
+    if (window.showPage) window.showPage('dashboard');
     document.dispatchEvent(new CustomEvent('stockroom:authenticated'));
   }
   function showLogin() {
     currentUser = null;
     currentPermissions = [];
+    window.stockroomCurrentUser = null;
     window.stockroomPermissions = [];
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);
+    document.querySelectorAll('.nav-link.active').forEach(link => link.classList.remove('active'));
+    document.querySelector('.nav-link[data-page="dashboard"]')?.classList.add('active');
     document.body.classList.remove('authenticated');
     $('#appShell').hidden = true;
     $('#loginScreen').hidden = false;
@@ -130,6 +155,7 @@
   async function initialize() {
     $('#loginForm').addEventListener('submit', handleLogin);
     $('#logoutBtn').addEventListener('click', handleLogout);
+    $('#profileAvatar').addEventListener('click', () => window.showPage && window.showPage('profile'));
     $('#createUserForm').addEventListener('submit', createUser);
     $('#usersTableBody').addEventListener('change', handleUserTable);
     $('#usersTableBody').addEventListener('click', handleUserTable);

@@ -61,12 +61,59 @@ app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     });
   } catch (err) { next(err); }
 });
+app.get('/api/support-contacts', async (req, res, next) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Authentication required.' });
+    if (req.user.role === 'administrator') return res.json({ contacts: [] });
+    const { rows: admins } = await pool.query(
+      "SELECT name,email FROM users WHERE role='administrator' AND active=TRUE ORDER BY id LIMIT 1"
+    );
+    const admin = admins[0] ? { label: 'Admin', name: 'Admin', email: admins[0].email, role: 'administrator' } : null;
+    if (req.user.role === 'warehouse_manager') {
+      return res.json({ contacts: admin ? [admin] : [] });
+    }
+    if (req.user.role === 'warehouse_staff' || req.user.role === 'viewer') {
+      const { rows: managers } = await pool.query(
+        "SELECT name,email FROM users WHERE role='warehouse_manager' AND active=TRUE ORDER BY name"
+      );
+      const contacts = managers.map(user => ({ label: user.name, name: user.name, email: user.email, role: 'warehouse_manager' }));
+      if (admin) contacts.push(admin);
+      return res.json({ contacts });
+    }
+    return res.status(403).json({ error: 'You do not have permission to access support contacts.' });
+  } catch (error) { next(error); }
+});
+
 app.post('/api/auth/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Could not end the session.' });
     res.clearCookie('stockroom.sid', { httpOnly: true, sameSite: 'lax', secure: isProduction });
     res.json({ success: true });
   });
+});
+
+app.patch('/api/auth/profile', async (req, res, next) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Authentication required.' });
+    const name = req.body.name === undefined ? req.user.name : String(req.body.name).trim();
+    if (name.length < 2 || name.length > 80) return res.status(400).json({ error: 'Name must contain 2–80 characters.' });
+    let passwordHash;
+    if (req.body.newPassword !== undefined && String(req.body.newPassword).length) {
+      const currentPassword = String(req.body.currentPassword || '');
+      const newPassword = String(req.body.newPassword);
+      if (newPassword.length < 10 || newPassword.length > 200) return res.status(400).json({ error: 'New password must be 10–200 characters.' });
+      const { rows } = await pool.query('SELECT password_hash FROM users WHERE id=$1', [req.user.id]);
+      if (!currentPassword || !await bcrypt.compare(currentPassword, rows[0].password_hash)) {
+        return res.status(400).json({ error: 'Your current password is incorrect.' });
+      }
+      passwordHash = await bcrypt.hash(newPassword, 12);
+    }
+    const result = passwordHash
+      ? await pool.query('UPDATE users SET name=$1,password_hash=$2,updated_at=NOW() WHERE id=$3 RETURNING id,name,email,role,active,created_at', [name,passwordHash,req.user.id])
+      : await pool.query('UPDATE users SET name=$1,updated_at=NOW() WHERE id=$2 RETURNING id,name,email,role,active,created_at', [name,req.user.id]);
+    req.user = result.rows[0];
+    res.json({ user: publicUser(result.rows[0]) });
+  } catch (error) { next(error); }
 });
 
 app.get('/api/users', requirePermission('users:manage'), async (req, res, next) => {

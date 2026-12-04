@@ -37,7 +37,7 @@
         <span>stockroom<span class="brand-dot">.</span></span>
       </a>
       <div class="profile sidebar-profile" aria-label="Currently signed-in account">
-        <div class="avatar" id="profileAvatar">--</div>
+        <button class="avatar profile-avatar-button" id="profileAvatar" type="button" aria-label="Edit your profile" title="Edit profile">--</button>
         <div class="profile-info"><strong id="profileName">Signed in</strong><span id="profileRole">User</span></div>
         <button class="icon-button profile-more" id="logoutBtn" aria-label="Sign out" title="Sign out"><i data-lucide="log-out"></i></button>
       </div>
@@ -56,13 +56,12 @@
         <a class="nav-link" href="#reports" data-page="reports" data-permission="reports:view"><i data-lucide="chart-no-axes-combined"></i><span>Reports</span></a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="help-card">
+        <div class="help-card" id="contactSupportCard">
           <span class="help-icon"><i data-lucide="circle-help"></i></span>
           <strong>Need a hand?</strong>
-          <p>Get help managing your warehouse inventory.</p>
-          <a href="mailto:support@example.com">Contact support <i data-lucide="arrow-up-right"></i></a>
+          <p id="contactSupportDescription">Get help from your warehouse support team.</p>
+          <a href="#contact-support" id="contactSupportAction">Contact support <i data-lucide="arrow-up-right"></i></a>
         </div>
-        <a class="nav-link" href="#settings" data-page="settings" data-permission="settings:manage"><i data-lucide="settings"></i><span>Settings</span></a>
 
       </div>
     </aside>
@@ -244,7 +243,23 @@
           <div class="table-scroll"><table class="management-table user-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="5" class="empty-row">Loading users…</td></tr></tbody></table></div>
           <p class="user-note">Passwords are stored as secure hashes. Deactivated accounts cannot sign in.</p>
         </section>
-        <footer class="footer"><span>© 2026 Stockroom. Inventory workspace.</span><span>Signed-in workspace · Local inventory data remains browser-based during this phase</span></footer>
+        <section id="profileSettings" class="panel profile-settings" hidden>
+          <div class="panel-heading management-heading">
+            <div><h2>Personal information</h2><p>Change the name displayed on your account or update your password.</p></div>
+          </div>
+          <form id="profileForm" class="profile-form" autocomplete="on">
+            <label class="form-field"><span>Full name</span><input id="profileNameInput" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+            <div class="profile-password-section">
+              <h3>Change password</h3>
+              <p>Leave the password fields blank if you do not want to change your password.</p>
+              <label class="form-field"><span>Current password</span><input id="currentProfilePassword" type="password" autocomplete="current-password" maxlength="200"></label>
+              <label class="form-field"><span>New password</span><input id="newProfilePassword" type="password" autocomplete="new-password" minlength="10" maxlength="200" placeholder="At least 10 characters"></label>
+            </div>
+            <p class="form-message" id="profileMessage" role="status"></p>
+            <div class="form-actions"><button class="button button-primary" id="saveProfileBtn" type="submit">Save changes</button></div>
+          </form>
+        </section>
+        <footer class="footer"><span>© 2026 Stockroom. Inventory workspace.</span><span>Signed-in workspace · PostgreSQL-backed inventory</span></footer>
       </div>
     </main>
   </div>
@@ -332,6 +347,13 @@
     <section class="modal purchase-order-modal" role="dialog" aria-modal="true" aria-labelledby="purchaseOrderDetailTitle">
       <div class="modal-heading"><div><p class="eyebrow">ORDER DETAILS</p><h2 id="purchaseOrderDetailTitle">Purchase order</h2></div><button class="icon-button" id="closePurchaseOrderDetail" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
       <div id="purchaseOrderDetailContent"></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="supportContactsModal" aria-hidden="true">
+    <section class="modal support-contacts-modal" role="dialog" aria-modal="true" aria-labelledby="supportContactsTitle">
+      <div class="modal-heading"><div><p class="eyebrow">SUPPORT DIRECTORY</p><h2 id="supportContactsTitle">Contact a warehouse manager</h2></div><button class="icon-button" id="closeSupportContacts" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <p class="support-contacts-intro" id="supportContactsIntro">Choose who you would like to contact.</p>
+      <div class="support-contact-list" id="supportContactList"><p class="empty-row">Loading contacts…</p></div>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

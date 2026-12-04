@@ -121,3 +121,42 @@
 .sidebar-profile .profile-more{flex:none;margin-left:auto;color:#c0ccdc!important}
 .sidebar-profile .profile-more:hover{background:#344b70;color:#fff!important}
 .sidebar .workspace-label{margin-top:8px}
+
+/* Scrollable workspace while keeping sidebar support controls available */
+.app-shell{height:100vh;min-height:0;overflow:hidden}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}
+.sidebar-bottom{flex-shrink:0}
+.main-area{height:100vh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:0 0 76px}
+.content{flex:1 1 auto;min-height:0;margin:0 auto;overflow-y:auto;overscroll-behavior:contain}
+.read-only-label{display:inline-flex;align-items:center;padding:5px 8px;border-radius:6px;background:#f2f4f8;color:#7d899b;font-size:10px;font-weight:600;white-space:nowrap}
+.profile-settings{max-width:680px}
+.profile-form{max-width:520px}
+.profile-password-section{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.profile-password-section h3{margin:0;color:#29364b;font:700 13px 'Manrope',sans-serif}
+.profile-password-section>p{margin:6px 0 17px;color:#98a2b1;font-size:11px}
+.profile-form .form-message{margin-top:10px}
+@media(max-width:900px){
+  .app-shell{height:100dvh}
+  .main-area{height:100dvh}
+  .topbar{flex-basis:68px}
+}
+
+
+/* Expanded workspace without changing its independent scroll behavior. */
+.content{max-width:none;width:100%;padding-left:clamp(24px,3vw,48px);padding-right:clamp(24px,3vw,48px);scrollbar-width:none;-ms-overflow-style:none}
+.content::-webkit-scrollbar{display:none;width:0;height:0}
+.profile-avatar-button{border:0;padding:0;cursor:pointer;flex:none;transition:transform .18s,box-shadow .18s}
+.profile-avatar-button:hover,.profile-avatar-button:focus-visible{transform:translateY(-1px);box-shadow:0 0 0 3px #91a8e955;outline:none}
+.support-contacts-modal{width:min(100%,500px);max-height:min(80vh,620px);overflow-y:auto}
+.support-contacts-intro{font-size:12px;color:#7f8b9d;line-height:1.55;margin:-8px 0 15px}
+.support-contact-list{display:grid;gap:9px}
+.support-contact-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e9edf3;border-radius:10px;text-decoration:none;color:#344258;transition:background .15s,border-color .15s}
+.support-contact-item:hover{background:#f7f9ff;border-color:#cbd6f4}
+.support-contact-icon{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf2ff;color:#5574d8}
+.support-contact-icon svg{width:17px;height:17px}
+.support-contact-item>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.support-contact-item strong{font-size:12px;font-weight:700}
+.support-contact-item small{font-size:11px;color:#78869a;overflow-wrap:anywhere}
+.support-contact-arrow{width:15px;color:#8795aa;flex:none}
+@media(max-width:650px){.content{padding-left:15px;padding-right:15px}}

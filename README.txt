@@ -146,3 +146,18 @@ MIGRATION BEHAVIOR
 If you need to use a different backup file, run:
       node scripts/import-stockroom-backup.js "C:\path\to\stockroom_backup.json"
 Do not run the import more than once. The importer intentionally refuses to run when inventory tables already contain records.
+
+
+PHASE 3 — ACCOUNT ACCESSIBILITY AND SUPPORT CONTACTS
+---------------------------------------------------
+- The signed-in user's initials avatar is now the profile shortcut. Selecting it opens the Personal Information page; the separate My Profile sidebar link has been removed.
+- The profile page allows each user to update their own display name and password. Password changes require the current password and a new password of at least 10 characters.
+- The main dashboard workspace remains independently scrollable, but its scrollbar is visually hidden. The content area now uses more of the available browser width. The sidebar and workspace scroll behavior are retained.
+- Administrator accounts do not display Contact Support.
+- Warehouse managers use Contact Support to email the active administrator.
+- Warehouse staff and viewers can open a support directory containing every active warehouse manager and the administrator (shown as “Admin”), each with a mailto link.
+- Support contacts are retrieved from active PostgreSQL user accounts; no email addresses are hardcoded in the frontend.
+
+VALIDATION FOR PHASE 3
+----------------------
+Node.js syntax checks passed for server.js, public/js/auth.js, public/js/script.js, and server/inventory.js. A live PostgreSQL test and browser-based role walkthrough still need to be completed against the local database.

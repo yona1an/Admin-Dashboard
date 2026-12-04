@@ -54,13 +54,14 @@ function renderInventory(filter=""){
 function renderManagementTable(filter=""){
   const rows=materials.filter(item=>(item.name+" "+item.sku+" "+item.category+" "+(item.location||"")).toLowerCase().includes(filter.toLowerCase()));
   $("#materialResultsCount").textContent=`${rows.length} material${rows.length===1?"":"s"}`;
+  const canManage=(window.stockroomPermissions||[]).includes("inventory:manage");
   $("#materialsTableBody").innerHTML=rows.map(item=>{const [label,cls]=statusOf(item);return `<tr>
     <td><div class="material-cell"><span class="material-thumb"><i data-lucide="${escapeHTML(item.icon||"package")}"></i></span>${escapeHTML(item.name)}</div></td>
     <td class="sku">${escapeHTML(item.sku)}</td><td>${escapeHTML(item.category)}</td>
     <td>${moneyless(item.quantity)} ${escapeHTML(item.unit)}</td><td>${moneyless(item.min)} ${escapeHTML(item.unit)}</td>
     <td>${escapeHTML(item.location||"—")}</td><td><span class="status ${cls}">${label}</span></td>
-    <td><div class="row-actions"><button class="icon-button action-edit" data-action="edit" data-id="${item.id}" aria-label="Edit ${escapeHTML(item.name)}" title="Edit"><i data-lucide="pencil"></i></button><button class="icon-button action-delete" data-action="delete" data-id="${item.id}" aria-label="Delete ${escapeHTML(item.name)}" title="Delete"><i data-lucide="trash-2"></i></button></div></td>
-  </tr>`}).join("") || `<tr><td colspan="8" class="empty-row">No materials found. Add a material to get started.</td></tr>`;
+    <td>${canManage?`<div class="row-actions"><button class="icon-button action-edit" data-action="edit" data-id="${item.id}" aria-label="Edit ${escapeHTML(item.name)}" title="Edit"><i data-lucide="pencil"></i></button><button class="icon-button action-delete" data-action="delete" data-id="${item.id}" aria-label="Delete ${escapeHTML(item.name)}" title="Delete"><i data-lucide="trash-2"></i></button></div>`:'<span class="read-only-label">View only</span>'}</td>
+  </tr>`}).join("") || `<tr><td colspan="8" class="empty-row">No materials found.</td></tr>`;
   if(window.lucide)lucide.createIcons();
 }
 function recordTransaction({item,type,quantity,before,after,reference="",source="Manual"}){
@@ -220,27 +221,56 @@ async function deleteSupplier(id){
   try { await apiRequest(`/api/suppliers/${id}`,{method:'DELETE'}); await loadDatabaseData(); renderSuppliers($("#supplierSearch").value); showToast("Supplier deleted and material links updated."); }
   catch(error){showToast(error.message);}
 }
+async function openSupportContacts(){
+  const role=window.stockroomCurrentUser?.role;
+  if(role==='administrator') return;
+  const backdrop=$('#supportContactsModal'), list=$('#supportContactList'), title=$('#supportContactsTitle'), intro=$('#supportContactsIntro');
+  list.innerHTML='<p class="empty-row">Loading contacts…</p>';
+  if(role==='warehouse_manager'){
+    title.textContent='Contact the administrator';
+    intro.textContent='Your support contact is the system administrator.';
+  }else{
+    title.textContent='Contact a warehouse manager';
+    intro.textContent='Select a warehouse manager or the administrator to send an email.';
+  }
+  backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');
+  try{
+    const result=await apiRequest('/api/support-contacts');
+    const contacts=result.contacts||[];
+    list.innerHTML=contacts.length?contacts.map(contact=>`<a class="support-contact-item" href="mailto:${encodeURIComponent(contact.email)}"><span class="support-contact-icon"><i data-lucide="${contact.role==='administrator'?'shield-check':'user-round'}"></i></span><span><strong>${escapeHTML(contact.label)}</strong><small>${escapeHTML(contact.email)}</small></span><i class="support-contact-arrow" data-lucide="arrow-up-right"></i></a>`).join(''):'<p class="empty-row">No active support contacts are currently available. Please contact your system administrator through your usual workplace channel.</p>';
+    if(window.lucide)window.lucide.createIcons();
+  }catch(error){list.innerHTML=`<p class="empty-row">${escapeHTML(error.message)}</p>`;}
+}
+function closeSupportContacts(){const modal=$('#supportContactsModal');modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+
 function showPage(page){
-  const dashboard=page==="dashboard",inventory=page==="inventory",supplierPage=page==="suppliers",purchaseOrderPage=page==="purchase-orders",transactionPage=page==="movements",usersPage=page==="users";
+  const permissions=window.stockroomPermissions||[];
+  const required={"dashboard":"dashboard:view","inventory":"inventory:view","movements":"transactions:view","suppliers":"suppliers:manage","purchase-orders":"orders:manage","users":"users:manage"};
+  if(required[page]&&!permissions.includes(required[page])) page="dashboard";
+  const dashboard=page==="dashboard",inventory=page==="inventory",supplierPage=page==="suppliers",purchaseOrderPage=page==="purchase-orders",transactionPage=page==="movements",usersPage=page==="users",profilePage=page==="profile";
   document.querySelectorAll(".stats-grid,.analytics-grid,.lower-grid").forEach(el=>el.hidden=!dashboard);
   $("#inventoryManagement").hidden=!inventory;
   $("#supplierManagement").hidden=!supplierPage;
   $("#purchaseOrderManagement").hidden=!purchaseOrderPage;
   $("#transactionManagement").hidden=!transactionPage;
   $("#userManagement").hidden=!usersPage;
-  $("#pageTitle").textContent=dashboard?"Dashboard":inventory?"Inventory":supplierPage?"Suppliers":purchaseOrderPage?"Purchase orders":transactionPage?"Transaction history":usersPage?"User management":page.charAt(0).toUpperCase()+page.slice(1);
+  $("#profileSettings").hidden=!profilePage;
+  $("#pageTitle").textContent=dashboard?"Dashboard":inventory?"Inventory":supplierPage?"Suppliers":purchaseOrderPage?"Purchase orders":transactionPage?"Transaction history":usersPage?"User management":profilePage?"My profile":page.charAt(0).toUpperCase()+page.slice(1);
   $("#breadcrumbCurrent").textContent=$("#pageTitle").textContent;
-  $("#pageSubtitle").textContent=dashboard?"Here’s what’s happening with your warehouse today.":inventory?"View, add, update, and remove warehouse materials.":supplierPage?"Maintain supplier contacts and connect suppliers to materials.":purchaseOrderPage?"Prepare supplier orders and receive approved deliveries into stock.":transactionPage?"Review and export the complete record of inventory movements.":usersPage?"Manage staff accounts and their system access.":`${$("#pageTitle").textContent} workspace is not available in this prototype yet.`;
+  $("#pageSubtitle").textContent=dashboard?"Here’s what’s happening with your warehouse today.":inventory?(permissions.includes("inventory:manage")?"View, add, update, and remove warehouse materials.":"Browse warehouse materials (read-only access)."):supplierPage?"Maintain supplier contacts and connect suppliers to materials.":purchaseOrderPage?"Prepare supplier orders and receive approved deliveries into stock.":transactionPage?"Review and export the complete record of inventory movements.":usersPage?"Manage staff accounts and their system access.":profilePage?"Update your name and password.":`${$("#pageTitle").textContent} workspace is not available in this prototype yet.`;
   $("#exportBtn").hidden=!dashboard&&!inventory;
   $("#addStockBtn").hidden=!dashboard||!(window.stockroomPermissions||[]).includes("stock:record");
-  if(!dashboard&&!inventory&&!supplierPage&&!purchaseOrderPage&&!transactionPage&&!usersPage)showToast(`${$("#pageTitle").textContent} is planned for a future development phase.`);
+  if(!dashboard&&!inventory&&!supplierPage&&!purchaseOrderPage&&!transactionPage&&!usersPage&&!profilePage)showToast(`${$("#pageTitle").textContent} is planned for a future development phase.`);
   document.querySelectorAll(".nav-link[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===page));
   if(inventory)renderManagementTable($("#materialSearch").value);
   if(supplierPage)renderSuppliers($("#supplierSearch").value);
   if(purchaseOrderPage)renderPurchaseOrders($("#purchaseOrderSearch").value);
   if(transactionPage)renderTransactions($("#transactionSearch").value);
+  if(profilePage && window.stockroomCurrentUser) $("#profileNameInput").value=window.stockroomCurrentUser.name||"";
+  if(window.history && window.history.replaceState) window.history.replaceState(null,"",`#${page}`);
 }
 function openMaterialModal(id=null){
+  if(!(window.stockroomPermissions||[]).includes("inventory:manage")){showToast("Your account has view-only inventory access.");return;}
   $("#materialForm").reset();$("#materialFormMessage").textContent="";
   $("#editingMaterialId").value=id??"";
   const item=materials.find(m=>m.id===id);
@@ -257,6 +287,7 @@ function openMaterialModal(id=null){
 function closeMaterialModal(){$("#materialModal").classList.remove("open");$("#materialModal").setAttribute("aria-hidden","true");$("#materialForm").reset();$("#materialFormMessage").textContent="";}
 async function saveMaterial(event){
   event.preventDefault();
+  if(!(window.stockroomPermissions||[]).includes("inventory:manage")){showToast("Your account has view-only inventory access.");return;}
   const id=$("#editingMaterialId").value?Number($("#editingMaterialId").value):null;
   const name=$("#materialName").value.trim(),sku=$("#materialSku").value.trim().toUpperCase(),category=$("#materialCategory").value.trim();
   const unit=$("#materialUnit").value.trim(),quantity=Number($("#materialQuantity").value),min=Number($("#materialReorder").value),location=$("#materialLocation").value.trim();
@@ -275,6 +306,7 @@ async function saveMaterial(event){
 
 }
 async function deleteMaterial(id){
+  if(!(window.stockroomPermissions||[]).includes("inventory:manage")){showToast("Your account has view-only inventory access.");return;}
   const item=materials.find(m=>m.id===id);if(!item)return;
   if(!window.confirm(`Delete "${item.name}" (${item.sku})? This cannot be undone.`))return;
   try { await apiRequest(`/api/materials/${id}`,{method:'DELETE'}); await loadDatabaseData(); showToast("Material deleted."); }
@@ -438,11 +470,47 @@ function init(){
   $("#stockModal").addEventListener("click",e=>{if(e.target.id==="stockModal")closeModal();});
   $("#chartPeriod").addEventListener("change",renderCharts);
   $("#globalSearch").addEventListener("input",e=>{renderInventory(e.target.value);if(!$("#inventoryManagement").hidden){$("#materialSearch").value=e.target.value;renderManagementTable(e.target.value);}});
+  $("#profileForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const message=$("#profileMessage"),button=$("#saveProfileBtn");
+    button.disabled=true;message.textContent="";
+    try{
+      const payload={name:$("#profileNameInput").value.trim()};
+      if($("#newProfilePassword").value){
+        payload.currentPassword=$("#currentProfilePassword").value;
+        payload.newPassword=$("#newProfilePassword").value;
+      }
+      const result=await apiRequest("/api/auth/profile",{method:"PATCH",body:JSON.stringify(payload)});
+      window.stockroomCurrentUser=result.user;
+      $("#profileName").textContent=result.user.name;
+      $("#profileAvatar").textContent=result.user.name.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+      $("#profileMessage").textContent="Your profile has been updated.";
+      $("#profileMessage").style.color="var(--green)";
+      $("#currentProfilePassword").value="";$("#newProfilePassword").value="";
+    }catch(error){message.textContent=error.message;message.style.color="var(--red)";}
+    finally{button.disabled=false;}
+  });
   $("#exportBtn").addEventListener("click",exportCSV);
   $("#transactionSearch").addEventListener("input",e=>renderTransactions(e.target.value));
   $("#transactionTypeFilter").addEventListener("change",()=>renderTransactions($("#transactionSearch").value));
   $("#exportTransactionsBtn").addEventListener("click",exportTransactions);
   $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+  $("#contactSupportAction").addEventListener("click",e=>{
+    if(window.stockroomCurrentUser?.role==='warehouse_manager'){
+      e.preventDefault();
+      const href=e.currentTarget.getAttribute('href')||'';
+      if(href.startsWith('mailto:')) window.location.href=href;
+      else apiRequest('/api/support-contacts').then(result=>{
+        const admin=(result.contacts||[])[0];
+        if(admin) window.location.href=`mailto:${admin.email}`;
+        else showToast('The administrator contact is not currently available.');
+      }).catch(error=>showToast(error.message));
+      return;
+    }
+    e.preventDefault();openSupportContacts();
+  });
+  $("#closeSupportContacts").addEventListener("click",closeSupportContacts);
+  $("#supportContactsModal").addEventListener("click",e=>{if(e.target.id==="supportContactsModal")closeSupportContacts();});
   document.querySelectorAll("[data-page]").forEach(link=>link.addEventListener("click",e=>{
     e.preventDefault();showPage(link.dataset.page);
     if(window.innerWidth<=900)$("#sidebar").classList.remove("open");
